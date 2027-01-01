@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -35,7 +35,7 @@
       position: fixed;
       inset: 0;
       z-index: 999;
-      background: rgba(20, 14, 10, 0.94);
+      background: rgba(20, 14, 10, 0.95);
       color: #fff;
       flex-direction: column;
       align-items: center;
@@ -75,7 +75,7 @@
       text-align: center;
     }
     .mc-logo {
-      font-size: 36px;
+      font-size: 38px;
       font-weight: 900;
       letter-spacing: 3px;
       color: #bdbdbd;
@@ -143,7 +143,7 @@
       padding: 12px;
     }
     #inventory-box {
-      background: rgba(30, 30, 30, 0.92);
+      background: rgba(30, 30, 30, 0.94);
       border: 3px solid #777;
       box-shadow: 0 0 0 2px #000;
       padding: 12px 16px;
@@ -272,6 +272,7 @@
       align-items: center;
       justify-content: center;
       z-index: 10;
+      cursor: pointer;
     }
     .action-btn:active { background: rgba(170, 170, 170, 0.9); }
     #btn-jump  { bottom: 22px; right: 20px; }
@@ -331,29 +332,29 @@
 </head>
 <body>
   <div id="rotate-warning">
-    <h2>Поверни устройство горизонтально</h2>
-    <p>Игра работает в альбомном режиме</p>
+    <h2>Rotate Your Device</h2>
+    <p>Please play in landscape mode</p>
   </div>
 
   <div id="main-menu">
     <div class="logo-wrap">
       <div class="mc-logo">MINECRAFT</div>
-      <div class="mc-sub">Classic 0.0.11a (<span id="tex-status">Загрузка terrain.png...</span>)</div>
-      <div class="splash">Landscape + Inventory!</div>
+      <div class="mc-sub">Classic 0.0.11a (<span id="tex-status">Loading terrain.png...</span>)</div>
+      <div class="splash">Classic WebGL Edition!</div>
     </div>
-    <button class="mc-btn" id="menu-play">Играть</button>
-    <button class="mc-btn" id="menu-new">Создать новый мир</button>
-    <button class="mc-btn" id="menu-steve">Добавить Стива</button>
+    <button class="mc-btn" id="menu-play">Play</button>
+    <button class="mc-btn" id="menu-new">Generate New World</button>
+    <button class="mc-btn" id="menu-steve">Spawn Human</button>
     <div class="menu-hint">
-      <b>ПК:</b> WASD — ходьба, Мышь — обзор, ЛКМ — сломать, ПКМ — поставить, <b>B / E</b> — инвентарь, 1-9 / Колесо — слот, R — спавн, ESC — меню.
+      <b>PC:</b> WASD to move, Mouse to look, Left-Click break, Right-Click place, <b>B / E</b> Inventory, 1-9 / Wheel slot, R Respawn, ESC Menu.
     </div>
   </div>
 
   <div id="inventory-modal">
     <div id="inventory-box">
-      <div id="inv-title">Выбор блока (Инвентарь)</div>
+      <div id="inv-title">Select Block</div>
       <div id="inv-grid"></div>
-      <button class="mc-btn" id="inv-close">Закрыть (B)</button>
+      <button class="mc-btn" id="inv-close">Close (B)</button>
     </div>
   </div>
 
@@ -361,19 +362,19 @@
   <div id="crosshair"></div>
   <div id="hud-top">
     0.0.11a<br>
-    <span id="fps">60</span> fps, <span id="block-name">Камень</span>
+    <span id="fps">60</span> fps, <span id="block-name">Stone</span>
   </div>
 
   <div id="top-btns">
-    <button class="mini-btn" id="btn-spawn">СПАВН (R)</button>
-    <button class="mini-btn" id="btn-pause">МЕНЮ</button>
+    <button class="mini-btn" id="btn-spawn">SPAWN (R)</button>
+    <button class="mini-btn" id="btn-pause">MENU</button>
   </div>
 
   <div id="joy-base" class="touch-only"><div id="joy-knob"></div></div>
 
-  <div class="action-btn touch-only" id="btn-break">ЛОМ</div>
-  <div class="action-btn touch-only" id="btn-place">БЛОК</div>
-  <div class="action-btn touch-only" id="btn-jump">ПРЫГ</div>
+  <div class="action-btn touch-only" id="btn-break">BREAK</div>
+  <div class="action-btn touch-only" id="btn-place">PLACE</div>
+  <div class="action-btn touch-only" id="btn-jump">JUMP</div>
 
   <div id="hotbar">
     <div class="slot active">1</div>
@@ -385,13 +386,13 @@
     <div class="slot">7</div>
     <div class="slot">8</div>
     <div class="slot">9</div>
-    <div id="btn-inv" title="Инвентарь (B)">...</div>
+    <div id="btn-inv" title="Inventory (B)">...</div>
   </div>
 <script>
 (function() {
   const canvas = document.getElementById('glcanvas');
   const gl = canvas.getContext('webgl', { antialias: false });
-  if (!gl) { alert('WebGL не поддерживается'); return; }
+  if (!gl) { alert('WebGL is not supported on this device'); return; }
 
   if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
     document.body.classList.add('is-touch');
@@ -412,50 +413,50 @@
   const invModal = document.getElementById('inventory-modal');
 
   const BLOCK_DEFS = {
-    1:  { name: 'Камень',          top: 1,  side: 1,  bot: 1 },
-    2:  { name: 'Трава',           top: 0,  side: 3,  bot: 2 },
-    3:  { name: 'Земля',           top: 2,  side: 2,  bot: 2 },
-    4:  { name: 'Булыжник',        top: 16, side: 16, bot: 16 },
-    5:  { name: 'Доски',           top: 4,  side: 4,  bot: 4 },
-    6:  { name: 'Саженец',         top: 15, side: 15, bot: 15, cross: true },
-    7:  { name: 'Бедрок',          top: 17, side: 17, bot: 17 },
-    8:  { name: 'Дерево',          top: 21, side: 20, bot: 21 },
-    9:  { name: 'Листва',          top: 22, side: 22, bot: 22, alpha: true },
-    10: { name: 'Песок',           top: 18, side: 18, bot: 18 },
-    11: { name: 'Гравий',          top: 19, side: 19, bot: 19 },
-    12: { name: 'Кирпичи',         top: 7,  side: 7,  bot: 7 },
-    13: { name: 'TNT',             top: 9,  side: 8,  bot: 10 },
-    14: { name: 'Книжная полка',   top: 4,  side: 35, bot: 4 },
-    15: { name: 'Замшелый булыж.', top: 36, side: 36, bot: 36 },
-    16: { name: 'Обсидиан',        top: 37, side: 37, bot: 37 },
-    17: { name: 'Губка',           top: 48, side: 48, bot: 48 },
-    18: { name: 'Стекло',          top: 49, side: 49, bot: 49, alpha: true },
-    19: { name: 'Золотая руда',    top: 32, side: 32, bot: 32 },
-    20: { name: 'Железная руда',   top: 33, side: 33, bot: 33 },
-    21: { name: 'Угольная руда',   top: 34, side: 34, bot: 34 },
-    22: { name: 'Железный блок',   top: 23, side: 39, bot: 39 },
-    23: { name: 'Золотой блок',    top: 24, side: 40, bot: 40 },
-    24: { name: 'Плита',           top: 6,  side: 5,  bot: 6 },
-    25: { name: 'Роза',            top: 12, side: 12, bot: 12, cross: true },
-    26: { name: 'Одуванчик',       top: 13, side: 13, bot: 13, cross: true },
-    27: { name: 'Мухомор',         top: 28, side: 28, bot: 28, cross: true },
-    28: { name: 'Гриб',            top: 29, side: 29, bot: 29, cross: true },
-    30: { name: 'Красная шерсть',  top: 64, side: 64, bot: 64 },
-    31: { name: 'Оранж. шерсть',   top: 65, side: 65, bot: 65 },
-    32: { name: 'Жёлтая шерсть',   top: 66, side: 66, bot: 66 },
-    33: { name: 'Салат. шерсть',   top: 67, side: 67, bot: 67 },
-    34: { name: 'Зелёная шерсть',  top: 68, side: 68, bot: 68 },
-    35: { name: 'Мятная шерсть',   top: 69, side: 69, bot: 69 },
-    36: { name: 'Бирюз. шерсть',   top: 70, side: 70, bot: 70 },
-    37: { name: 'Голубая шерсть',  top: 71, side: 71, bot: 71 },
-    38: { name: 'Синяя шерсть',    top: 72, side: 72, bot: 72 },
-    39: { name: 'Фиолет. шерсть',  top: 73, side: 73, bot: 73 },
-    40: { name: 'Пурпур. шерсть',  top: 74, side: 74, bot: 74 },
-    41: { name: 'Розовая шерсть',  top: 75, side: 75, bot: 75 },
-    42: { name: 'Маджента шерсть', top: 76, side: 76, bot: 76 },
-    43: { name: 'Тёмно-серая ш.',  top: 77, side: 77, bot: 77 },
-    44: { name: 'Серая шерсть',    top: 78, side: 78, bot: 78 },
-    45: { name: 'Белая шерсть',    top: 79, side: 79, bot: 79 }
+    1:  { name: 'Stone',             top: 1,  side: 1,  bot: 1 },
+    2:  { name: 'Grass Block',       top: 0,  side: 3,  bot: 2 },
+    3:  { name: 'Dirt',              top: 2,  side: 2,  bot: 2 },
+    4:  { name: 'Cobblestone',       top: 16, side: 16, bot: 16 },
+    5:  { name: 'Oak Planks',        top: 4,  side: 4,  bot: 4 },
+    6:  { name: 'Sapling',           top: 15, side: 15, bot: 15, cross: true },
+    7:  { name: 'Bedrock',           top: 17, side: 17, bot: 17 },
+    8:  { name: 'Oak Log',           top: 21, side: 20, bot: 21 },
+    9:  { name: 'Leaves',            top: 22, side: 22, bot: 22, alpha: true },
+    10: { name: 'Sand',              top: 18, side: 18, bot: 18 },
+    11: { name: 'Gravel',            top: 19, side: 19, bot: 19 },
+    12: { name: 'Bricks',            top: 7,  side: 7,  bot: 7 },
+    13: { name: 'TNT',               top: 9,  side: 8,  bot: 10 },
+    14: { name: 'Bookshelf',         top: 4,  side: 35, bot: 4 },
+    15: { name: 'Mossy Cobblestone', top: 36, side: 36, bot: 36 },
+    16: { name: 'Obsidian',          top: 37, side: 37, bot: 37 },
+    17: { name: 'Sponge',            top: 48, side: 48, bot: 48 },
+    18: { name: 'Glass',             top: 49, side: 49, bot: 49, alpha: true },
+    19: { name: 'Gold Ore',          top: 32, side: 32, bot: 32 },
+    20: { name: 'Iron Ore',          top: 33, side: 33, bot: 33 },
+    21: { name: 'Coal Ore',          top: 34, side: 34, bot: 34 },
+    22: { name: 'Block of Iron',     top: 23, side: 39, bot: 39 },
+    23: { name: 'Block of Gold',     top: 24, side: 40, bot: 40 },
+    24: { name: 'Stone Slab',        top: 6,  side: 5,  bot: 6 },
+    25: { name: 'Rose',              top: 12, side: 12, bot: 12, cross: true },
+    26: { name: 'Dandelion',         top: 13, side: 13, bot: 13, cross: true },
+    27: { name: 'Red Mushroom',      top: 28, side: 28, bot: 28, cross: true },
+    28: { name: 'Brown Mushroom',    top: 29, side: 29, bot: 29, cross: true },
+    30: { name: 'Red Wool',          top: 64, side: 64, bot: 64 },
+    31: { name: 'Orange Wool',       top: 65, side: 65, bot: 65 },
+    32: { name: 'Yellow Wool',       top: 66, side: 66, bot: 66 },
+    33: { name: 'Lime Wool',         top: 67, side: 67, bot: 67 },
+    34: { name: 'Green Wool',        top: 68, side: 68, bot: 68 },
+    35: { name: 'Aqua Green Wool',   top: 69, side: 69, bot: 69 },
+    36: { name: 'Cyan Wool',         top: 70, side: 70, bot: 70 },
+    37: { name: 'Capri Wool',        top: 71, side: 71, bot: 71 },
+    38: { name: 'Ultramarine Wool',  top: 72, side: 72, bot: 72 },
+    39: { name: 'Violet Wool',       top: 73, side: 73, bot: 73 },
+    40: { name: 'Purple Wool',       top: 74, side: 74, bot: 74 },
+    41: { name: 'Magenta Wool',      top: 75, side: 75, bot: 75 },
+    42: { name: 'Rose Wool',         top: 76, side: 76, bot: 76 },
+    43: { name: 'Dark Gray Wool',    top: 77, side: 77, bot: 77 },
+    44: { name: 'Light Gray Wool',   top: 78, side: 78, bot: 78 },
+    45: { name: 'White Wool',        top: 79, side: 79, bot: 79 }
   };
 
   const hotbarBlocks =;
@@ -464,7 +465,7 @@
   const WX = 48, WY = 24, WZ = 48;
   const world = new Uint8Array(WX * WY * WZ);
   const heightMap = new Int16Array(WX * WZ);
-  const SAVE_KEY = 'mc_classic_0011a_save_v2';
+  const SAVE_KEY = 'mc_classic_0011a_en_v1';
 
   const idx = (x, y, z) => (y * WZ + z) * WX + x;
   const inBounds = (x, y, z) => x >= 0 && x < WX && y >= 0 && y < WY && z >= 0 && z < WZ;
@@ -734,10 +735,10 @@
     currentTerrainSource = terrainImg;
     refreshAllIcons();
     loadedTex++;
-    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'terrain.png загружен';
+    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'terrain.png loaded';
   };
   terrainImg.onerror = () => {
-    document.getElementById('tex-status').textContent = 'Локальные текстуры (нет terrain.png)';
+    document.getElementById('tex-status').textContent = 'Fallback textures (no terrain.png)';
   };
   terrainImg.src = 'terrain.png';
 
@@ -745,7 +746,7 @@
   charImg.onload = () => {
     charTex = setupGLTexture(charImg);
     loadedTex++;
-    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'char.png загружен';
+    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'char.png loaded';
   };
   charImg.src = 'char.png';
 
@@ -843,7 +844,7 @@
   }
 
   function pushCharQuad(arr, v0, v1, v2, v3, uPx, vPx, wPx, hPx, light) {
-    const u0 = uPx / 64, u1 = (uPx + wPx) / 64;
+const u0 = uPx / 64, u1 = (uPx + wPx) / 64;
 const vTop = vPx / 32, vBot = (vPx + hPx) / 32;
 const vs = [v0, v1, v2, v3];
 for (let i = 0; i < 6; i++) {
@@ -924,8 +925,8 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
 
   function selectSlot(slotIndex) {
     activeSlot = slotIndex;
-    document.querySelectorAll('.slot').forEach((s, idx) => {
-      s.classList.toggle('active', idx === slotIndex);
+    document.querySelectorAll('.slot').forEach((s, i) => {
+      s.classList.toggle('active', i === slotIndex);
     });
     updateHudBlockName();
   }
@@ -1037,7 +1038,7 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
     closeInventory();
     isPaused = true;
     mainMenu.classList.add('paused');
-    document.getElementById('menu-play').textContent = 'Вернуться в игру';
+    document.getElementById('menu-play').textContent = 'Back to Game';
     mainMenu.style.display = 'flex';
     unlockPointerIfDesktop();
   }
@@ -1048,26 +1049,40 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
     }
   });
 
-  document.getElementById('menu-play').addEventListener('click', closeMenu);
-  document.getElementById('menu-new').addEventListener('click', () => {
+  function bindBtn(el, fn) {
+    el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(e); }, { passive: false });
+    el.addEventListener('click', e => { e.stopPropagation(); fn(e); });
+  }
+
+  bindBtn(document.getElementById('menu-play'), closeMenu);
+  bindBtn(document.getElementById('menu-new'), () => {
     generateWorld();
     rebuildMesh();
     saveWorld();
     player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
     closeMenu();
   });
-  document.getElementById('menu-steve').addEventListener('click', () => {
+  bindBtn(document.getElementById('menu-steve'), () => {
     spawnSteve(player.x, player.y + 0.5, player.z);
     closeMenu();
   });
 
-  document.getElementById('btn-pause').addEventListener('touchstart', e => { e.stopPropagation(); openMenu(); });
-  document.getElementById('btn-pause').addEventListener('click', openMenu);
+  bindBtn(document.getElementById('btn-pause'), openMenu);
+  bindBtn(document.getElementById('btn-inv'), openInventory);
+  bindBtn(document.getElementById('inv-close'), closeInventory);
 
-  document.getElementById('btn-inv').addEventListener('touchstart', e => { e.stopPropagation(); openInventory(); });
-  document.getElementById('btn-inv').addEventListener('click', e => { e.stopPropagation(); openInventory(); });
-  document.getElementById('inv-close').addEventListener('click', closeInventory);
-  document.getElementById('inv-close').addEventListener('touchstart', e => { e.stopPropagation(); closeInventory(); });
+  bindBtn(document.getElementById('btn-jump'), () => {
+    if (player.onGround) { player.vy = 7.4; player.onGround = false; }
+  });
+  bindBtn(document.getElementById('btn-break'), breakBlockAction);
+  bindBtn(document.getElementById('btn-place'), placeBlockAction);
+  bindBtn(document.getElementById('btn-spawn'), () => {
+    player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
+  });
+
+  document.querySelectorAll('.slot').forEach((slot, i) => {
+    bindBtn(slot, () => selectSlot(i));
+  });
 
   window.addEventListener('mousemove', e => {
     if (isPaused || isInvOpen) return;
@@ -1123,31 +1138,29 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
       else if (t.identifier === lookId) {
         player.yaw -= (t.clientX - lastLook.x) * 0.0065;
         player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - (t.clientY - lastLook.y) * 0.0065));
-        lastLook = { x: t.clientX, y: t.clientY };
-      }
-    }
-  });
-
-  function endTouch(e) {
-    for (const t of e.changedTouches) {
-      if (t.identifier === joyId) {
-        joyId = null; joyVec = { x: 0, y: 0 };
-        joyKnob.style.transform = 'translate(0px, 0px)';
-      } else if (t.identifier === lookId) {
-        lookId = null;
-      }
-    }
-  }
-  canvas.addEventListener('touchend', endTouch);
-  canvas.addEventListener('touchcancel', endTouch);
-
-  function updateJoy(tx, ty) {
-    let dx = tx - joyStart.x, dy = ty - joyStart.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
-    joyVec = { x: dx / 34, y: dy / 34 };
-    joyKnob.style.transform
-= translate(${dx}px, ${dy}px);
+        lastLook = { x: t.clientX,
+y: t.clientY };
+}
+}
+});
+function endTouch(e) {
+for (const t of e.changedTouches) {
+if (t.identifier === joyId) {
+joyId = null; joyVec = { x: 0, y: 0 };
+joyKnob.style.transform = 'translate(0px, 0px)';
+} else if (t.identifier === lookId) {
+lookId = null;
+}
+}
+}
+canvas.addEventListener('touchend', endTouch);
+canvas.addEventListener('touchcancel', endTouch);
+function updateJoy(tx, ty) {
+let dx = tx - joyStart.x, dy = ty - joyStart.y;
+const dist = Math.hypot(dx, dy);
+if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
+joyVec = { x: dx / 34, y: dy / 34 };
+joyKnob.style.transform = translate(${dx}px, ${dy}px);
 }
 const keys = {};
 window.addEventListener('keydown', e => {
@@ -1164,27 +1177,6 @@ if (n >= 1 && n <= 9) selectSlot(n - 1);
 }
 });
 window.addEventListener('keyup', e => keys[e.code] = false);
-document.getElementById('btn-jump').addEventListener('touchstart', e => {
-e.stopPropagation();
-if (player.onGround) { player.vy = 7.4; player.onGround = false; }
-});
-document.getElementById('btn-break').addEventListener('touchstart', e => { e.stopPropagation(); breakBlockAction(); });
-document.getElementById('btn-place').addEventListener('touchstart', e => { e.stopPropagation(); placeBlockAction(); });
-document.getElementById('btn-spawn').addEventListener('touchstart', e => {
-e.stopPropagation();
-player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-});
-document.getElementById('btn-spawn').addEventListener('click', () => {
-player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-});
-document.querySelectorAll('.slot').forEach((slot, idx) => {
-const pick = e => {
-e.stopPropagation();
-selectSlot(idx);
-};
-slot.addEventListener('touchstart', pick);
-slot.addEventListener('click', pick);
-});
 function perspective(fov, aspect, near, far) {
 const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
 return new Float32Array([
