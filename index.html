@@ -122,7 +122,6 @@
     #btn-jump  { bottom: 20px; right: 18px; }
     #btn-place { bottom: 84px; right: 18px; background: rgba(55, 145, 65, 0.85); }
     #btn-break { bottom: 52px; right: 82px; background: rgba(165, 50, 50, 0.85); }
-
     #hotbar {
       position: fixed;
       bottom: 10px;
@@ -284,15 +283,15 @@
   <div class="action-btn" id="btn-jump">JUMP</div>
 
   <div id="hotbar">
-    <div class="slot active" data-slot="0">1</div>
-    <div class="slot" data-slot="1">2</div>
-    <div class="slot" data-slot="2">3</div>
-    <div class="slot" data-slot="3">4</div>
-    <div class="slot" data-slot="4">5</div>
-    <div class="slot" data-slot="5">6</div>
-    <div class="slot" data-slot="6">7</div>
-    <div class="slot" data-slot="7">8</div>
-    <div class="slot" data-slot="8">9</div>
+    <div class="slot active">1</div>
+    <div class="slot">2</div>
+    <div class="slot">3</div>
+    <div class="slot">4</div>
+    <div class="slot">5</div>
+    <div class="slot">6</div>
+    <div class="slot">7</div>
+    <div class="slot">8</div>
+    <div class="slot">9</div>
     <div id="btn-inv">INV</div>
   </div>
 
@@ -304,7 +303,6 @@
       <button id="inv-close">DONE (B)</button>
     </div>
   </div>
-
 <script>
 (function() {
   const canvas = document.getElementById('glcanvas');
@@ -361,23 +359,23 @@
     45: { name: 'White Wool',        top: 79, side: 79, bot: 79 }
   };
 
-  const hotbarBlocks =;
+  const hotbarBlocks = Uint8Array.of(1, 2, 3, 4, 5, 12, 13, 18, 6);
   let activeSlot = 0;
 
   const WX = 48, WY = 24, WZ = 48;
   const world = new Uint8Array(WX * WY * WZ);
   const heightMap = new Int16Array(WX * WZ);
-  const SAVE_KEY = 'mc_classic_0011a_direct_v1';
+  const SAVE_KEY = 'mc_classic_0011a_en_v3';
 
   const idx = (x, y, z) => (y * WZ + z) * WX + x;
   const inBounds = (x, y, z) => x >= 0 && x < WX && y >= 0 && y < WY && z >= 0 && z < WZ;
-  const getBlock = (x, y, z) => inBounds(x, y, z) ? world[idx(x, y, z)] : 0;
+  const getBlock = (x, y, z) => inBounds(x, y, z) ? world.at(idx(x, y, z)) : 0;
 
   let spawnPos = { x: 24, y: 15, z: 24 };
 
   function isOpaque(b) {
     if (!b) return false;
-    const def = BLOCK_DEFS[b];
+    const def = BLOCK_DEFS.valueOf()[b];
     return def && !def.cross && !def.alpha;
   }
 
@@ -386,30 +384,34 @@
       for (let z = 0; z < WZ; z++) {
         let topY = -1;
         for (let y = WY - 1; y >= 0; y--) {
-          if (isOpaque(world[idx(x, y, z)])) { topY = y; break; }
+          if (isOpaque(world.at(idx(x, y, z)))) { topY = y; break; }
         }
-        heightMap[z * WX + x] = topY;
+        heightMap.set(Int16Array.of(topY), z * WX + x);
       }
     }
   }
 
   function isLit(x, y, z) {
     if (x < 0 || x >= WX || z < 0 || z >= WZ) return true;
-    return y >= heightMap[z * WX + x];
+    return y >= heightMap.at(z * WX + x);
   }
 
   function growTree(x, y, z) {
     if (y + 5 >= WY) return;
-    world[idx(x, y, z)] = 0;
+    world.fill(0, idx(x, y, z), idx(x, y, z) + 1);
     for (let ty = 0; ty < 4; ty++) {
-      if (inBounds(x, y + ty, z)) world[idx(x, y + ty, z)] = 8;
+      if (inBounds(x, y + ty, z)) {
+        const i = idx(x, y + ty, z);
+        world.fill(8, i, i + 1);
+      }
     }
     for (let lx = -2; lx <= 2; lx++) {
       for (let lz = -2; lz <= 2; lz++) {
         for (let ly = 2; ly <= 4; ly++) {
           if (Math.abs(lx) + Math.abs(lz) + Math.abs(ly - 3) <= 3) {
             if (getBlock(x + lx, y + ly, z + lz) === 0) {
-              world[idx(x + lx, y + ly, z + lz)] = 9;
+              const i = idx(x + lx, y + ly, z + lz);
+              world.fill(9, i, i + 1);
             }
           }
         }
@@ -426,27 +428,30 @@
         const n2 = Math.sin((x + z) * 0.08 + seed * 1.7) * 2.5;
         const h = Math.max(3, Math.min(WY - 7, Math.floor(8 + n1 + n2)));
         for (let y = 0; y <= h; y++) {
-          if (y === 0) world[idx(x, y, z)] = 7;
-          else if (y === h) world[idx(x, y, z)] = 2;
-          else if (y >= h - 2) world[idx(x, y, z)] = 3;
-          else world[idx(x, y, z)] = 1;
+          const i = idx(x, y, z);
+          if (y === 0) world.fill(7, i, i + 1);
+          else if (y === h) world.fill(2, i, i + 1);
+          else if (y >= h - 2) world.fill(3, i, i + 1);
+          else world.fill(1, i, i + 1);
         }
         if (x > 3 && x < WX - 4 && z > 3 && z < WZ - 4) {
           const r = Math.random();
+          const iTop = idx(x, h + 1, z);
           if (r < 0.018) growTree(x, h + 1, z);
-          else if (r < 0.026) world[idx(x, h + 1, z)] = 25;
-          else if (r < 0.034) world[idx(x, h + 1, z)] = 26;
+          else if (r < 0.026) world.fill(25, iTop, iTop + 1);
+          else if (r < 0.034) world.fill(26, iTop, iTop + 1);
         }
       }
     }
     updateHeightMap();
-    spawnPos = { x: WX / 2 + 0.5, y: heightMap[(WZ / 2) * WX + (WX / 2)] + 2, z: WZ / 2 + 0.5 };
+    const midY = heightMap.at((WZ / 2) * WX + (WX / 2));
+    spawnPos = { x: WX / 2 + 0.5, y: midY + 2, z: WZ / 2 + 0.5 };
   }
 
   function saveWorld() {
     try {
       let str = '';
-      for (let i = 0; i < world.length; i++) str += String.fromCharCode(world[i] + 40);
+      for (let i = 0; i < world.length; i++) str += String.fromCharCode(world.at(i) + 40);
       localStorage.setItem(SAVE_KEY, str);
     } catch (e) {}
   }
@@ -455,9 +460,12 @@
     try {
       const str = localStorage.getItem(SAVE_KEY);
       if (str && str.length === world.length) {
-        for (let i = 0; i < world.length; i++) world[i] = str.charCodeAt(i) - 40;
+        for (let i = 0; i < world.length; i++) {
+          world.fill(str.charCodeAt(i) - 40, i, i + 1);
+        }
         updateHeightMap();
-        spawnPos = { x: WX / 2 + 0.5, y: heightMap[(WZ / 2) * WX + (WX / 2)] + 2, z: WZ / 2 + 0.5 };
+        const midY = heightMap.at((WZ / 2) * WX + (WX / 2));
+        spawnPos = { x: WX / 2 + 0.5, y: midY + 2, z: WZ / 2 + 0.5 };
         return true;
       }
     } catch (e) {}
@@ -466,8 +474,9 @@
 
   function setBlock(x, y, z, id) {
     if (!inBounds(x, y, z)) return;
-    if (world[idx(x, y, z)] === 7 && id === 0) return;
-    world[idx(x, y, z)] = id;
+    const i = idx(x, y, z);
+    if (world.at(i) === 7 && id === 0) return;
+    world.fill(id, i, i + 1);
     updateHeightMap();
     rebuildMesh();
     saveWorld();
@@ -477,7 +486,6 @@
     generateWorld();
     saveWorld();
   }
-
   const vsSrc = `
     attribute vec3 aPos;
     attribute vec2 aUV;
@@ -527,18 +535,17 @@
     const c = document.createElement('canvas');
     c.width = 256; c.height = 256;
     const ctx = c.getContext('2d');
-    const colors = {
-      0:, 1:, 2:, 3:,
-      4:, 7:, 8:, 16:,
-      17:, 18:, 19:, 20:,
-      21:, 22:, 37:, 48: [195, 195, 70]
-    };
-    for (const [idStr, [r, g, b]] of Object.entries(colors)) {
-      const id = parseInt(idStr, 10);
+    const fillTile = (id, col) => {
       const tx = (id % 16) * 16, ty = Math.floor(id / 16) * 16;
-      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillStyle = col;
       ctx.fillRect(tx, ty, 16, 16);
-    }
+    };
+    fillTile(0, '#59a832'); fillTile(1, '#7d7d7d'); fillTile(2, '#866043'); fillTile(3, '#6c8c38');
+    fillTile(4, '#9c7f4e'); fillTile(7, '#964438'); fillTile(8, '#d43c2c'); fillTile(16, '#686868');
+    fillTile(17, '#323232'); fillTile(18, '#dcd298'); fillTile(19, '#887e7e'); fillTile(20, '#665032');
+    fillTile(21, '#9c8256'); fillTile(22, '#348222'); fillTile(37, '#181424'); fillTile(48, '#c3c346');
+    ctx.strokeStyle = '#ffffff'; ctx.strokeRect(16.5, 48.5, 15, 15);
+    ctx.fillStyle = '#3ea125'; ctx.fillRect(240 + 5, 4, 6, 10);
     return c;
   }
 
@@ -570,7 +577,7 @@
 
   const tileCache = {};
   function getTileDataURL(tileId) {
-    if (tileCache[tileId]) return tileCache[tileId];
+    if (tileCache.valueOf()[tileId]) return tileCache.valueOf()[tileId];
     const c = document.createElement('canvas');
     c.width = 16; c.height = 16;
     const ctx = c.getContext('2d');
@@ -580,12 +587,12 @@
     const sy = Math.floor(tileId / 16) * sh;
     ctx.drawImage(currentTerrainSource, sx, sy, sw, sh, 0, 0, 16, 16);
     const url = c.toDataURL('image/png');
-    tileCache[tileId] = url;
+    tileCache.valueOf()[tileId] = url;
     return url;
   }
 
   function refreshAllIcons() {
-    for (const k in tileCache) delete tileCache[k];
+    for (const k in tileCache) delete tileCache.valueOf()[k];
 
     const iconC = document.createElement('canvas');
     iconC.width = 180; iconC.height = 180;
@@ -596,8 +603,8 @@
     document.getElementById('ios-icon').href = iconC.toDataURL('image/png');
 
     document.querySelectorAll('.slot').forEach((slot, i) => {
-      const bId = hotbarBlocks[i];
-      const def = BLOCK_DEFS[bId];
+      const bId = hotbarBlocks.at(i);
+      const def = BLOCK_DEFS.valueOf()[bId];
       slot.style.backgroundImage = `url(${getTileDataURL(def.side)})`;
     });
 
@@ -607,7 +614,7 @@
       const tSlot = document.createElement('div');
       tSlot.className = 'target-slot' + (i === activeSlot ? ' selected' : '');
       tSlot.textContent = String(i + 1);
-      const def = BLOCK_DEFS[hotbarBlocks[i]];
+      const def = BLOCK_DEFS.valueOf()[hotbarBlocks.at(i)];
       tSlot.style.backgroundImage = `url(${getTileDataURL(def.side)})`;
       tSlot.onpointerdown = (e) => {
         e.preventDefault();
@@ -620,8 +627,9 @@
 
     const invGrid = document.getElementById('inv-grid');
     invGrid.innerHTML = '';
-    for (const [idStr, def] of Object.entries(BLOCK_DEFS)) {
-      const bId = parseInt(idStr, 10);
+    for (const entry of Object.entries(BLOCK_DEFS)) {
+      const bId = parseInt(entry.at(0), 10);
+      const def = entry.at(1);
       const item = document.createElement('div');
       item.className = 'inv-item';
       item.title = def.name;
@@ -629,7 +637,7 @@
       item.onpointerdown = (e) => {
         e.preventDefault();
         e.stopPropagation();
-        hotbarBlocks[activeSlot] = bId;
+        hotbarBlocks.fill(bId, activeSlot, activeSlot + 1);
         refreshAllIcons();
         updateHudBlockName();
       };
@@ -639,8 +647,8 @@
   }
 
   function updateHudBlockName() {
-    const bId = hotbarBlocks[activeSlot];
-    document.getElementById('block-name').textContent = BLOCK_DEFS[bId].name;
+    const bId = hotbarBlocks.at(activeSlot);
+    document.getElementById('block-name').textContent = BLOCK_DEFS.valueOf()[bId].name;
   }
 
   refreshAllIcons();
@@ -662,69 +670,74 @@
   const worldVBO = gl.createBuffer();
   let worldVertCount = 0;
 
-  const faces = [
-    { dir:, light: 1.0,  verts: [[0,1,1],[1,1,1],[1,1,0],[0,1,0]] },
-    { dir: [0,-1, 0], light: 0.5,  verts: [[0,0,0],[1,0,0],[1,0,1],[0,0,1]] },
-    { dir:, light: 0.82, verts: [[0,0,1],[1,0,1],[1,1,1],[0,1,1]] },
-    { dir: [0, 0,-1], light: 0.82, verts: [[1,0,0],[0,0,0],[0,1,0],[1,1,0]] },
-    { dir:, light: 0.68, verts: [[1,0,1],[1,0,0],[1,1,0],[1,1,1]] },
-    { dir: [-1,0, 0], light: 0.68, verts: [[0,0,0],[0,0,1],[0,1,1],[0,1,0]] }
-  ];
-  const quadOrder =;
-  const quadUV = [[0,1],[1,1],[1,0],[0,0]];
+  const quadOrder = Uint8Array.of(0, 1, 2, 0, 2, 3);
+  const quadU = Uint8Array.of(0, 1, 1, 0);
+  const quadV = Uint8Array.of(1, 1, 0, 0);
 
-  function pushTerrainQuad(arr, v0, v1, v2, v3, tileId, light) {
+  function pushTerrainQuad(arr, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, tileId, light) {
     const col = tileId % 16;
     const row = Math.floor(tileId / 16);
     const eps = 0.0005;
     const u0 = col / 16 + eps, u1 = (col + 1) / 16 - eps;
     const vTop = row / 16 + eps, vBot = (row + 1) / 16 - eps;
-    const vs = [v0, v1, v2, v3];
+    const vx = Float32Array.of(x0, x1, x2, x3);
+    const vy = Float32Array.of(y0, y1, y2, y3);
+    const vz = Float32Array.of(z0, z1, z2, z3);
     for (let i = 0; i < 6; i++) {
-      const vi = quadOrder[i];
-      const v = vs[vi];
-      const uv = quadUV[vi];
-      arr.push(v[0], v[1], v[2], uv[0] ? u1 : u0, uv[1] ? vBot : vTop, light);
+      const vi = quadOrder.at(i);
+      arr.push(vx.at(vi), vy.at(vi), vz.at(vi), quadU.at(vi) ? u1 : u0, quadV.at(vi) ? vBot : vTop, light);
     }
   }
 
   function rebuildMesh() {
-    const data = [];
+    const data = new Array();
     for (let x = 0; x < WX; x++) {
       for (let y = 0; y < WY; y++) {
         for (let z = 0; z < WZ; z++) {
-          const b = world[idx(x, y, z)];
+          const b = world.at(idx(x, y, z));
           if (!b) continue;
-          const def = BLOCK_DEFS[b] || BLOCK_DEFS[1];
+          const def = BLOCK_DEFS.valueOf()[b] || BLOCK_DEFS.valueOf()[1];
 
           if (def.cross) {
             const shade = isLit(x, y, z) ? 1.0 : 0.6;
             const t = def.side;
-            pushTerrainQuad(data, [x+0.15,y,z+0.15], [x+0.85,y,z+0.85], [x+0.85,y+0.85,z+0.85], [x+0.15,y+0.85,z+0.15], t, shade);
-            pushTerrainQuad(data, [x+0.85,y,z+0.85], [x+0.15,y,z+0.15], [x+0.15,y+0.85,z+0.15], [x+0.85,y+0.85,z+0.85], t, shade);
-            pushTerrainQuad(data, [x+0.85,y,z+0.15], [x+0.15,y,z+0.85], [x+0.15,y+0.85,z+0.85], [x+0.85,y+0.85,z+0.15], t, shade);
-            pushTerrainQuad(data, [x+0.15,y,z+0.85], [x+0.85,y,z+0.15], [x+0.85,y+0.85,z+0.15], [x+0.15,y+0.85,z+0.85], t, shade);
+            pushTerrainQuad(data, x+0.15,y,z+0.15, x+0.85,y,z+0.85, x+0.85,y+0.85,z+0.85, x+0.15,y+0.85,z+0.15, t, shade);
+            pushTerrainQuad(data, x+0.85,y,z+0.85, x+0.15,y,z+0.15, x+0.15,y+0.85,z+0.15, x+0.85,y+0.85,z+0.85, t, shade);
+            pushTerrainQuad(data, x+0.85,y,z+0.15, x+0.15,y,z+0.85, x+0.15,y+0.85,z+0.85, x+0.85,y+0.85,z+0.15, t, shade);
+            pushTerrainQuad(data, x+0.15,y,z+0.85, x+0.85,y,z+0.15, x+0.85,y+0.85,z+0.15, x+0.15,y+0.85,z+0.85, t, shade);
             continue;
           }
 
-          for (let f = 0; f < 6; f++) {
-            const fc = faces[f];
-            const nx = x + fc.dir[0], ny = y + fc.dir[1], nz = z + fc.dir[2];
+          const checkOpen = (nx, ny, nz) => {
             const nb = getBlock(nx, ny, nz);
-            const nDef = BLOCK_DEFS[nb];
-            if (nb === 0 || (nDef && (nDef.cross || (nDef.alpha && nb !== b)))) {
-              const tile = f === 0 ? def.top : (f === 1 ? def.bot : def.side);
-              const shadow = isLit(nx, ny, nz) ? 1.0 : 0.58;
-              const l = fc.light * shadow;
-              const v = fc.verts;
-              pushTerrainQuad(data,
-                [x+v[0][0], y+v[0][1], z+v[0][2]],
-                [x+v[1][0], y+v[1][1], z+v[1][2]],
-                [x+v[2][0], y+v[2][1], z+v[2][2]],
-                [x+v[3][0], y+v[3][1], z+v[3][2]],
-                tile, l
-              );
-            }
+            if (nb === 0) return true;
+            const nd = BLOCK_DEFS.valueOf()[nb];
+            return nd && (nd.cross || (nd.alpha && nb !== b));
+          };
+
+          if (checkOpen(x, y + 1, z)) {
+            const l = 1.0 * (isLit(x, y + 1, z) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x,y+1,z+1, x+1,y+1,z+1, x+1,y+1,z, x,y+1,z, def.top, l);
+          }
+          if (checkOpen(x, y - 1, z)) {
+            const l = 0.5 * (isLit(x, y - 1, z) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x,y,z, x+1,y,z, x+1,y,z+1, x,y,z+1, def.bot, l);
+          }
+          if (checkOpen(x, y, z + 1)) {
+            const l = 0.82 * (isLit(x, y, z + 1) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x,y,z+1, x+1,y,z+1, x+1,y+1,z+1, x,y+1,z+1, def.side, l);
+          }
+          if (checkOpen(x, y, z - 1)) {
+            const l = 0.82 * (isLit(x, y, z - 1) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x+1,y,z, x,y,z, x,y+1,z, x+1,y+1,z, def.side, l);
+          }
+          if (checkOpen(x + 1, y, z)) {
+            const l = 0.68 * (isLit(x + 1, y, z) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x+1,y,z+1, x+1,y,z, x+1,y+1,z, x+1,y+1,z+1, def.side, l);
+          }
+          if (checkOpen(x - 1, y, z)) {
+            const l = 0.68 * (isLit(x - 1, y, z) ? 1.0 : 0.58);
+            pushTerrainQuad(data, x,y,z, x,y,z+1, x,y+1,z+1, x,y+1,z, def.side, l);
           }
         }
       }
@@ -735,8 +748,7 @@
     gl.bufferData(gl.ARRAY_BUFFER, arr, gl.STATIC_DRAW);
   }
   rebuildMesh();
-
-  const steves = [];
+  const steves = new Array();
   const steveVBO = gl.createBuffer();
 
   function spawnSteve(x, y, z) {
@@ -752,79 +764,90 @@
     spawnSteve(8 + Math.random() * (WX - 16), WY - 3, 8 + Math.random() * (WZ - 16));
   }
 
-  function pushCharQuad(arr, v0, v1, v2, v3, uPx, vPx, wPx, hPx, light) {
+  function pushCharQuad(arr, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, uPx, vPx, wPx, hPx, light) {
     const u0 = uPx / 64, u1 = (uPx + wPx) / 64;
-const vTop = vPx / 32, vBot = (vPx + hPx) / 32;
-const vs = [v0, v1, v2, v3];
-for (let i = 0; i < 6; i++) {
-const vi = quadOrder[i];
-const v = vs[vi];
-const uv = quadUV[vi];
-arr.push(v[0], v[1], v[2], uv[0] ? u1 : u0, uv[1] ? vBot : vTop, light);
-}
-}
-function addCharBox(arr, cx, cy, cz, w, h, d, yaw, u, v, tw, th, td) {
-const hw = w / 2, hh = h / 2, hd = d / 2;
-const cos = Math.cos(yaw), sin = Math.sin(yaw);
-const rot = (px, py, pz) => [
-cx + px * cos - pz * sin,
-cy + py,
-cz + px * sin + pz * cos
-];
-const p000 = rot(-hw,-hh,-hd), p100 = rot(hw,-hh,-hd), p110 = rot(hw,hh,-hd), p010 = rot(-hw,hh,-hd);
-const p001 = rot(-hw,-hh, hd), p101 = rot(hw,-hh, hd), p111 = rot(hw,hh, hd), p011 = rot(-hw,hh, hd);
-pushCharQuad(arr, p011, p111, p110, p010, u + td,        v,      tw, td, 1.0);
-pushCharQuad(arr, p000, p100, p101, p001, u + td + tw,   v,      tw, td, 0.55);
-pushCharQuad(arr, p100, p000, p010, p110, u + td,        v + td, tw, th, 0.92);
-pushCharQuad(arr, p001, p101, p111, p011, u + td*2 + tw, v + td, tw, th, 0.80);
-pushCharQuad(arr, p101, p100, p110, p111, u,             v + td, td, th, 0.72);
-pushCharQuad(arr, p000, p001, p011, p010, u + td + tw,   v + td, td, th, 0.72);
-}
-function updateAndDrawSteves(dt) {
-const sData = [];
-for (const s of steves) {
-if (!isInvOpen) {
-s.walkPhase += dt * 9;
-s.turnSpeed += (Math.random() - 0.5) * 8 * dt;
-s.turnSpeed = Math.max(-2.5, Math.min(2.5, s.turnSpeed));
-s.yaw += s.turnSpeed * dt;
-const vx = -Math.sin(s.yaw) * 2.4;
-const vz = -Math.cos(s.yaw) * 2.4;
-s.vy -= 18 * dt;
-if (!collides(s.x + vx * dt, s.y, s.z)) s.x += vx * dt;
-else if (s.onGround) { s.vy = 7.0; s.onGround = false; }
-if (!collides(s.x, s.y, s.z + vz * dt)) s.z += vz * dt;
-else if (s.onGround) { s.vy = 7.0; s.onGround = false; }
-if (!collides(s.x, s.y + s.vy * dt, s.z)) {
-s.y += s.vy * dt;
-s.onGround = false;
-} else {
-if (s.vy < 0) s.onGround = true;
-s.vy = 0;
-}
-if (s.onGround && Math.random() < 0.02) { s.vy = 7.0; s.onGround = false; }
-}
-const swing = Math.sin(s.walkPhase) * 0.22;
-const cos = Math.cos(s.yaw), sin = Math.sin(s.yaw);
-addCharBox(sData, s.x - cos0.11 - sinswing, s.y + 0.35, s.z + sin0.11 - cosswing, 0.22, 0.7, 0.22, s.yaw, 0, 16, 4, 12, 4);
-addCharBox(sData, s.x + cos0.11 + sinswing, s.y + 0.35, s.z - sin0.11 + cosswing, 0.22, 0.7, 0.22, s.yaw, 0, 16, 4, 12, 4);
-addCharBox(sData, s.x, s.y + 1.05, s.z, 0.44, 0.7, 0.22, s.yaw, 16, 16, 8, 12, 4);
-addCharBox(sData, s.x - cos0.33 + sinswing, s.y + 1.05, s.z + sin0.33 + cosswing, 0.22, 0.7, 0.22, s.yaw, 40, 16, 4, 12, 4);
-addCharBox(sData, s.x + cos0.33 - sinswing, s.y + 1.05, s.z - sin0.33 - cosswing, 0.22, 0.7, 0.22, s.yaw, 40, 16, 4, 12, 4);
-addCharBox(sData, s.x, s.y + 1.62, s.z, 0.44, 0.44, 0.44, s.yaw, 0, 0, 8, 8, 8);
-}
-if (sData.length > 0) {
-const arr = new Float32Array(sData);
-gl.bindTexture(gl.TEXTURE_2D, charTex);
-gl.bindBuffer(gl.ARRAY_BUFFER, steveVBO);
-gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW);
-gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
-gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 24, 12);
-gl.vertexAttribPointer(aLight, 1, gl.FLOAT, false, 24, 20);
-gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
-}
-}
-const aPos = gl.getAttribLocation(prog, 'aPos');
+    const vTop = vPx / 32, vBot = (vPx + hPx) / 32;
+    const vx = Float32Array.of(x0, x1, x2, x3);
+    const vy = Float32Array.of(y0, y1, y2, y3);
+    const vz = Float32Array.of(z0, z1, z2, z3);
+    for (let i = 0; i < 6; i++) {
+      const vi = quadOrder.at(i);
+      arr.push(vx.at(vi), vy.at(vi), vz.at(vi), quadU.at(vi) ? u1 : u0, quadV.at(vi) ? vBot : vTop, light);
+    }
+  }
+
+  function addCharBox(arr, cx, cy, cz, w, h, d, yaw, u, v, tw, th, td) {
+    const hw = w / 2, hh = h / 2, hd = d / 2;
+    const cos = Math.cos(yaw), sin = Math.sin(yaw);
+    const rx = (px, pz) => cx + px * cos - pz * sin;
+    const rz = (px, pz) => cz + px * sin + pz * cos;
+
+    const x00 = rx(-hw,-hd), z00 = rz(-hw,-hd);
+    const x10 = rx( hw,-hd), z10 = rz( hw,-hd);
+    const x01 = rx(-hw, hd), z01 = rz(-hw, hd);
+    const x11 = rx( hw, hd), z11 = rz( hw, hd);
+    const y0 = cy - hh, y1 = cy + hh;
+
+    pushCharQuad(arr, x01,y1,z01, x11,y1,z11, x10,y1,z10, x00,y1,z00, u + td, v, tw, td, 1.0);
+    pushCharQuad(arr, x00,y0,z00, x10,y0,z10, x11,y0,z11, x01,y0,z01, u + td + tw, v, tw, td, 0.55);
+    pushCharQuad(arr, x10,y0,z10, x00,y0,z00, x00,y1,z00, x10,y1,z10, u + td, v + td, tw, th, 0.92);
+    pushCharQuad(arr, x01,y0,z01, x11,y0,z11, x11,y1,z11, x01,y1,z01, u + td*2 + tw, v + td, tw, th, 0.80);
+    pushCharQuad(arr, x11,y0,z11, x10,y0,z10, x10,y1,z10, x11,y1,z11, u, v + td, td, th, 0.72);
+    pushCharQuad(arr, x00,y0,z00, x01,y0,z01, x01,y1,z01, x00,y1,z00, u + td + tw, v + td, td, th, 0.72);
+  }
+
+  function updateAndDrawSteves(dt) {
+    const sData = new Array();
+    for (const s of steves) {
+      if (!isInvOpen) {
+        s.walkPhase += dt * 9;
+        s.turnSpeed += (Math.random() - 0.5) * 8 * dt;
+        s.turnSpeed = Math.max(-2.5, Math.min(2.5, s.turnSpeed));
+        s.yaw += s.turnSpeed * dt;
+
+        const vx = -Math.sin(s.yaw) * 2.4;
+        const vz = -Math.cos(s.yaw) * 2.4;
+        s.vy -= 18 * dt;
+
+        if (!collides(s.x + vx * dt, s.y, s.z)) s.x += vx * dt;
+        else if (s.onGround) { s.vy = 7.0; s.onGround = false; }
+
+        if (!collides(s.x, s.y, s.z + vz * dt)) s.z += vz * dt;
+        else if (s.onGround) { s.vy = 7.0; s.onGround = false; }
+
+        if (!collides(s.x, s.y + s.vy * dt, s.z)) {
+          s.y += s.vy * dt;
+          s.onGround = false;
+        } else {
+          if (s.vy < 0) s.onGround = true;
+          s.vy = 0;
+        }
+        if (s.onGround && Math.random() < 0.02) { s.vy = 7.0; s.onGround = false; }
+      }
+
+      const swing = Math.sin(s.walkPhase) * 0.22;
+      const cos = Math.cos(s.yaw), sin = Math.sin(s.yaw);
+      addCharBox(sData, s.x - cos*0.11 - sin*swing, s.y + 0.35, s.z + sin*0.11 - cos*swing, 0.22, 0.7, 0.22, s.yaw, 0, 16, 4, 12, 4);
+      addCharBox(sData, s.x + cos*0.11 + sin*swing, s.y + 0.35, s.z - sin*0.11 + cos*swing, 0.22, 0.7, 0.22, s.yaw, 0, 16, 4, 12, 4);
+      addCharBox(sData, s.x, s.y + 1.05, s.z, 0.44, 0.7, 0.22, s.yaw, 16, 16, 8, 12, 4);
+      addCharBox(sData, s.x - cos*0.33 + sin*swing, s.y + 1.05, s.z + sin*0.33 + cos*swing, 0.22, 0.7, 0.22, s.yaw, 40, 16, 4, 12, 4);
+      addCharBox(sData, s.x + cos*0.33 - sin*swing, s.y + 1.05, s.z - sin*0.33 - cos*swing, 0.22, 0.7, 0.22, s.yaw, 40, 16, 4, 12, 4);
+      addCharBox(sData, s.x, s.y + 1.62, s.z, 0.44, 0.44, 0.44, s.yaw, 0, 0, 8, 8, 8);
+    }
+
+    if (sData.length > 0) {
+      const arr = new Float32Array(sData);
+      gl.bindTexture(gl.TEXTURE_2D, charTex);
+      gl.bindBuffer(gl.ARRAY_BUFFER, steveVBO);
+      gl.bufferData(gl.ARRAY_BUFFER, arr, gl.DYNAMIC_DRAW);
+      gl.vertexAttribPointer(aPos, 3, gl.FLOAT, false, 24, 0);
+      gl.vertexAttribPointer(aUV, 2, gl.FLOAT, false, 24, 12);
+      gl.vertexAttribPointer(aLight, 1, gl.FLOAT, false, 24, 20);
+      gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
+    }
+  }
+
+  const aPos = gl.getAttribLocation(prog, 'aPos');
   const aUV = gl.getAttribLocation(prog, 'aUV');
   const aLight = gl.getAttribLocation(prog, 'aLight');
   const uProj = gl.getUniformLocation(prog, 'uProj');
@@ -847,7 +870,7 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
         for (let z = Math.floor(pz - r); z <= Math.floor(pz + r); z++) {
           if (x < 0 || x >= WX || z < 0 || z >= WZ || y < 0) return true;
           const b = getBlock(x, y, z);
-          if (b !== 0 && !(BLOCK_DEFS[b] && BLOCK_DEFS[b].cross)) return true;
+          if (b !== 0 && !(BLOCK_DEFS.valueOf()[b] && BLOCK_DEFS.valueOf()[b].cross)) return true;
         }
       }
     }
@@ -864,7 +887,7 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
       px += dx * 0.1; py += dy * 0.1; pz += dz * 0.1;
       const bx = Math.floor(px), by = Math.floor(py), bz = Math.floor(pz);
       if (getBlock(bx, by, bz) !== 0) {
-        return { hit: [bx, by, bz], prev: [prevX, prevY, prevZ] };
+        return { hx: bx, hy: by, hz: bz, px: prevX, py: prevY, pz: prevZ };
       }
       prevX = bx; prevY = by; prevZ = bz;
     }
@@ -873,17 +896,16 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
 
   function breakBlockAction() {
     const res = raycast();
-    if (res) setBlock(res.hit[0], res.hit[1], res.hit[2], 0);
+    if (res) setBlock(res.hx, res.hy, res.hz, 0);
   }
 
   function placeBlockAction() {
     const res = raycast();
     if (res) {
-      const [px, py, pz] = res.prev;
-      const bId = hotbarBlocks[activeSlot];
-      setBlock(px, py, pz, bId);
-      if (!(BLOCK_DEFS[bId] && BLOCK_DEFS[bId].cross) && collides(player.x, player.y, player.z)) {
-        setBlock(px, py, pz, 0);
+      const bId = hotbarBlocks.at(activeSlot);
+      setBlock(res.px, res.py, res.pz, bId);
+      if (!(BLOCK_DEFS.valueOf()[bId] && BLOCK_DEFS.valueOf()[bId].cross) && collides(player.x, player.y, player.z)) {
+        setBlock(res.px, res.py, res.pz, 0);
       }
     }
   }
@@ -897,7 +919,8 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
       const rz = Math.floor(Math.random() * WZ);
       const b = getBlock(rx, ry, rz);
       if (b === 3 && isLit(rx, ry, rz) && getBlock(rx, ry + 1, rz) === 0) {
-        world[idx(rx, ry, rz)] = 2;
+        const id = idx(rx, ry, rz);
+        world.fill(2, id, id + 1);
         changed = true;
       } else if (b === 6 && isLit(rx, ry, rz) && Math.random() < 0.25) {
         growTree(rx, ry, rz);
@@ -925,7 +948,6 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
     invModal.style.display = 'none';
   }
 
-  // Простая привязка всех кнопок (работает и на iOS, и на ПК)
   function onBtn(id, fn) {
     const el = document.getElementById(id);
     if (!el) return;
@@ -964,7 +986,6 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
     };
   });
 
-  // Управление мышью на ПК (Pointer Lock + перетаскивание мышью)
   let isMouseDragging = false;
   window.addEventListener('mousemove', e => {
     if (isInvOpen) return;
@@ -997,130 +1018,118 @@ const aPos = gl.getAttribLocation(prog, 'aPos');
     selectSlot(next);
   });
 
-  // Мультитач на iOS (джойстик слева, камера справа)
   let joyId = null, lookId = null;
   let joyStart = { x: 0, y: 0 }, joyVec = { x: 0, y: 0 };
   let lastLook = { x: 0, y: 0 };
-  const joyKnob = document.getElementById('joy-knob');
-
-  canvas.addEventListener('touchstart', e => {
-    if (isInvOpen) return;
-    for (const t of e.changedTouches) {
-      if (t.clientX < window.innerWidth * 0.45 && joyId === null) {
-        joyId = t.identifier;
-        joyStart = { x: 74, y: window.innerHeight - 74 };
-        updateJoy(t.clientX, t.clientY);
-      } else if (lookId === null) {
-        lookId = t.identifier;
-        lastLook = { x: t.clientX, y: t.clientY };
-      }
-    }
-  }, { passive: true });
-
-  canvas.addEventListener('touchmove', e => {
-    if (isInvOpen) return;
-    for (const t of e.changedTouches) {
-      if (t.identifier === joyId) updateJoy(t.clientX, t.clientY);
-      else if (t.identifier === lookId) {
-        player.yaw -= (t.clientX - lastLook.x) * 0.0065;
-        player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - (t.clientY - lastLook.y) * 0.0065));
-        lastLook = { x: t.clientX, y: t.clientY };
-      }
-    }
-  }, { passive: true });
-
-  function endTouch(e) {
-    for (const t of e.changedTouches) {
-      if (t.identifier === joyId) {
-        joyId = null; joyVec = { x: 0, y: 0 };
-        joyKnob.style.transform = 'translate(0px, 0px)';
-      } else if (t.identifier === lookId) {
-        lookId = null;
-      }
-    }
-  }
-  canvas.addEventListener('touchend', endTouch);
-  canvas.addEventListener('touchcancel', endTouch);
-
-  function updateJoy(tx, ty) {
-    let dx = tx - joyStart.x, dy = ty - joyStart.y;
-    const dist = Math.hypot(dx, dy);
-    if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
-    joyVec = { x: dx / 34, y: dy / 34 };
-    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-  }
-
-  // Клавиатура ПК
-  const keys = {};
-  window.addEventListener('keydown', e => {
-    keys[e.code] = true;
-    if (e.code === 'KeyB' || e.code === 'KeyE') {
-      isInvOpen ? closeInventory() : openInventory();
-    }
-    if (e.code === 'KeyR' && !isInvOpen) {
-      player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-    }
-    if (e.code.startsWith('Digit')) {
-      const n = parseInt(e.code.replace('Digit', ''), 10);
-      if (n >= 1 && n <= 9) {
-        selectSlot(n - 1);
-        if (isInvOpen) refreshAllIcons();
-      }
-    }
-  });
-  window.addEventListener('keyup', e => keys[e.code] = false);
-
-  function perspective(fov, aspect, near, far) {
-    const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
-    return new Float32Array([
-      f / aspect, 0, 0, 0,
-      0, f, 0, 0,
-      0, 0, (far + near) * nf, -1,
-      0, 0, (2 * far * near) * nf, 0
-    ]);
-  }
-  function viewMatrix(x, y, z, yaw, pitch) {
-    const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
-    const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
-    const m = new Float32Array([
-      cy, sy * sp, sy * cp, 0,
-      0,  cp,     -sp,      0,
-      -sy, cy * sp, cy * cp, 0,
-      0, 0, 0, 1
-    ]);
-    m[12] = -(m[0] * x + m[4] * y + m[8] * z);
-    m[13] = -(m[1] * x + m[5] * y + m[9] * z);
-    m[14] = -(m[2] * x + m[6] * y + m[10] * z);
-    return m;
-  }
-
-  gl.enable(gl.DEPTH_TEST);
-  gl.enable(gl.CULL_FACE);
-  gl.clearColor(0.60, 0.80, 1.0, 1.0);
-
-  let lastTime = performance.now(), frames = 0, fpsTimer = 0;
-  function loop(now) {
-    const dt = Math.min(0.05, (now - lastTime) / 1000);
-    lastTime = now;
-    frames++; fpsTimer += dt;
-    if (fpsTimer >= 0.5) {
-      document.getElementById('fps').textContent = Math.round(frames / fpsTimer);
-      frames = 0; fpsTimer = 0;
-    }
-
-    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      gl.viewport(0, 0, canvas.width, canvas.height);
-    }
-
-    if (!isInvOpen) {
-      let moveX = joyVec.x + (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
-      let moveZ = joyVec.y + (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
-      if (keys['Space'] && player.onGround) { player.vy = 7.4; player.onGround = false; }
-
-      const speed = 4.6;
-      const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+const joyKnob = document.getElementById('joy-knob');
+canvas.addEventListener('touchstart', e => {
+if (isInvOpen) return;
+for (const t of e.changedTouches) {
+if (t.clientX < window.innerWidth * 0.45 && joyId === null) {
+joyId = t.identifier;
+joyStart = { x: 74, y: window.innerHeight - 74 };
+updateJoy(t.clientX, t.clientY);
+} else if (lookId === null) {
+lookId = t.identifier;
+lastLook = { x: t.clientX, y: t.clientY };
+}
+}
+}, { passive: true });
+canvas.addEventListener('touchmove', e => {
+if (isInvOpen) return;
+for (const t of e.changedTouches) {
+if (t.identifier === joyId) updateJoy(t.clientX, t.clientY);
+else if (t.identifier === lookId) {
+player.yaw -= (t.clientX - lastLook.x) * 0.0065;
+player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - (t.clientY - lastLook.y) * 0.0065));
+lastLook = { x: t.clientX, y: t.clientY };
+}
+}
+}, { passive: true });
+function endTouch(e) {
+for (const t of e.changedTouches) {
+if (t.identifier === joyId) {
+joyId = null; joyVec = { x: 0, y: 0 };
+joyKnob.style.transform = 'translate(0px, 0px)';
+} else if (t.identifier === lookId) {
+lookId = null;
+}
+}
+}
+canvas.addEventListener('touchend', endTouch);
+canvas.addEventListener('touchcancel', endTouch);
+function updateJoy(tx, ty) {
+let dx = tx - joyStart.x, dy = ty - joyStart.y;
+const dist = Math.hypot(dx, dy);
+if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
+joyVec = { x: dx / 34, y: dy / 34 };
+joyKnob.style.transform = translate(${dx}px, ${dy}px);
+}
+const keys = {};
+window.addEventListener('keydown', e => {
+keys.valueOf()[e.code] = true;
+if (e.code === 'KeyB' || e.code === 'KeyE') {
+isInvOpen ? closeInventory() : openInventory();
+}
+if (e.code === 'KeyR' && !isInvOpen) {
+player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
+}
+if (e.code.startsWith('Digit')) {
+const n = parseInt(e.code.replace('Digit', ''), 10);
+if (n >= 1 && n <= 9) {
+selectSlot(n - 1);
+if (isInvOpen) refreshAllIcons();
+}
+}
+});
+window.addEventListener('keyup', e => { keys.valueOf()[e.code] = false; });
+function perspective(fov, aspect, near, far) {
+const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
+return Float32Array.of(
+f / aspect, 0, 0, 0,
+0, f, 0, 0,
+0, 0, (far + near) * nf, -1,
+0, 0, (2 * far * near) * nf, 0
+);
+}
+function viewMatrix(x, y, z, yaw, pitch) {
+const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+const tx = -(cy * x + sy * z);
+const ty = -(sy * sp * x + cp * y + cy * sp * z);
+const tz = -(sy * cp * x - sp * y + cy * cp * z);
+return Float32Array.of(
+cy, sy * sp, sy * cp, 0,
+0,  cp,     -sp,      0,
+-sy, cy * sp, cy * cp, 0,
+tx, ty, tz, 1
+);
+}
+gl.enable(gl.DEPTH_TEST);
+gl.enable(gl.CULL_FACE);
+gl.clearColor(0.60, 0.80, 1.0, 1.0);
+let lastTime = performance.now(), frames = 0, fpsTimer = 0;
+function loop(now) {
+const dt = Math.min(0.05, (now - lastTime) / 1000);
+lastTime = now;
+frames++; fpsTimer += dt;
+if (fpsTimer >= 0.5) {
+document.getElementById('fps').textContent = Math.round(frames / fpsTimer);
+frames = 0; fpsTimer = 0;
+}
+if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+gl.viewport(
+0, 0, canvas.width, canvas.height);
+}
+if (!isInvOpen) {
+const k = keys.valueOf();
+let moveX = joyVec.x + (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0);
+let moveZ = joyVec.y + (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0);
+if (k.Space && player.onGround) { player.vy = 7.4; player.onGround = false; }
+const speed = 4.6;
+const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
 player.vx = (moveX * cos + moveZ * sin) * speed;
 player.vz = (-moveX * sin + moveZ * cos) * speed;
 player.vy -= 19.0 * dt;
