@@ -22,170 +22,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      background: #2b1d12;
+      background: #99ccff;
       font-family: 'Courier New', Courier, monospace;
     }
     canvas {
       display: block;
       width: 100%;
       height: 100%;
-    }
-    #rotate-warning {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 999;
-      background: rgba(20, 14, 10, 0.95);
-      color: #fff;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 20px;
-    }
-    #rotate-warning h2 {
-      color: #ffff55;
-      margin-bottom: 10px;
-      font-size: 20px;
-    }
-    @media screen and (orientation: portrait) {
-      body.is-touch #rotate-warning {
-        display: flex;
-      }
-    }
-    #main-menu {
-      position: fixed;
-      inset: 0;
-      z-index: 100;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      background-color: #3b2818;
-      background-size: 64px 64px;
-      image-rendering: pixelated;
-      padding: 16px;
-    }
-    #main-menu.paused {
-      background: rgba(0, 0, 0, 0.72) !important;
-    }
-    .logo-wrap {
-      position: relative;
-      margin-bottom: 20px;
-      text-align: center;
-    }
-    .mc-logo {
-      font-size: 38px;
-      font-weight: 900;
-      letter-spacing: 3px;
-      color: #bdbdbd;
-      text-shadow: 0 3px 0 #595959, 0 6px 0 #262626, 3px 6px 8px rgba(0,0,0,0.8);
-    }
-    .mc-sub {
-      color: #ddd;
-      font-size: 12px;
-      margin-top: 4px;
-      text-shadow: 2px 2px 0 #222;
-    }
-    .splash {
-      position: absolute;
-      right: -18px;
-      bottom: -12px;
-      color: #ffff00;
-      font-size: 12px;
-      font-weight: bold;
-      text-shadow: 2px 2px 0 #3f3f00;
-      transform: rotate(-14deg);
-      animation: pulse 0.6s infinite alternate;
-    }
-    @keyframes pulse {
-      from { transform: rotate(-14deg) scale(0.95); }
-      to { transform: rotate(-14deg) scale(1.08); }
-    }
-    .mc-btn {
-      width: 250px;
-      max-width: 80vw;
-      padding: 10px;
-      margin: 5px 0;
-      background: #727272;
-      border: 2px solid #000;
-      box-shadow: inset 3px 3px 0 #aaa, inset -3px -3px 0 #444;
-      color: #fff;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: bold;
-      text-shadow: 2px 2px 0 #383838;
-      text-align: center;
-      cursor: pointer;
-    }
-    .mc-btn:hover, .mc-btn:active {
-      background: #5c6e91;
-      box-shadow: inset 3px 3px 0 #8fa8d6, inset -3px -3px 0 #37445c;
-      color: #ffffa0;
-    }
-    .menu-hint {
-      margin-top: 12px;
-      color: #ccc;
-      font-size: 11px;
-      text-align: center;
-      max-width: 480px;
-      line-height: 1.4;
-      text-shadow: 1px 1px 0 #000;
-    }
-    #inventory-modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 90;
-      background: rgba(0, 0, 0, 0.72);
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-    }
-    #inventory-box {
-      background: rgba(30, 30, 30, 0.94);
-      border: 3px solid #777;
-      box-shadow: 0 0 0 2px #000;
-      padding: 12px 16px;
-      max-width: 92vw;
-      max-height: 88vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-    #inv-title {
-      color: #fff;
-      font-size: 14px;
-      font-weight: bold;
-      margin-bottom: 10px;
-      text-shadow: 2px 2px 0 #000;
-    }
-    #inv-grid {
-      display: grid;
-      grid-template-columns: repeat(9, 36px);
-      gap: 6px;
-      overflow-y: auto;
-      padding: 4px;
-    }
-    .inv-item {
-      width: 36px;
-      height: 36px;
-      border: 2px solid #555;
-      background-color: #222;
-      background-size: 100% 100%;
-      image-rendering: pixelated;
-      cursor: pointer;
-    }
-    .inv-item:hover, .inv-item:active {
-      border-color: #ffff55;
-      transform: scale(1.14);
-      z-index: 2;
-    }
-    #inv-close {
-      margin-top: 10px;
-      width: 140px;
-      padding: 6px;
-      font-size: 12px;
     }
     #crosshair {
       position: fixed;
@@ -195,6 +38,7 @@
       height: 16px;
       transform: translate(-50%, -50%);
       pointer-events: none;
+      z-index: 5;
     }
     #crosshair::before, #crosshair::after {
       content: '';
@@ -213,6 +57,7 @@
       text-shadow: 2px 2px 0 #3f3f3f;
       pointer-events: none;
       line-height: 1.35;
+      z-index: 10;
     }
     #top-btns {
       position: fixed;
@@ -220,7 +65,7 @@
       right: 12px;
       display: flex;
       gap: 6px;
-      z-index: 20;
+      z-index: 30;
     }
     .mini-btn {
       background: #727272;
@@ -230,24 +75,22 @@
       font-family: inherit;
       font-size: 11px;
       font-weight: bold;
-      padding: 6px 9px;
+      padding: 7px 10px;
       text-shadow: 1px 1px 0 #333;
       cursor: pointer;
     }
     .mini-btn:active { background: #555; }
-    .touch-only { display: none; }
-    body.is-touch .touch-only { display: flex; }
-    body.is-touch #joy-base { display: block; }
     #joy-base {
       position: fixed;
       bottom: 22px;
-      left: 24px;
+      left: 22px;
       width: 104px;
       height: 104px;
       border-radius: 50%;
       background: rgba(0, 0, 0, 0.28);
-      border: 2px solid rgba(255, 255, 255, 0.4);
+      border: 2px solid rgba(255, 255, 255, 0.45);
       pointer-events: none;
+      z-index: 15;
     }
     #joy-knob {
       position: absolute;
@@ -256,28 +99,30 @@
       width: 46px;
       height: 46px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.7);
     }
     .action-btn {
       position: fixed;
-      width: 54px;
-      height: 54px;
-      background: rgba(114, 114, 114, 0.8);
+      width: 56px;
+      height: 56px;
+      background: rgba(114, 114, 114, 0.85);
       border: 2px solid #000;
       box-shadow: inset 2px 2px 0 rgba(255,255,255,0.4), inset -2px -2px 0 rgba(0,0,0,0.5);
       color: #fff;
       font-size: 11px;
       font-weight: bold;
       text-shadow: 1px 1px 0 #222;
+      display: flex;
       align-items: center;
       justify-content: center;
-      z-index: 10;
+      z-index: 25;
       cursor: pointer;
     }
-    .action-btn:active { background: rgba(170, 170, 170, 0.9); }
-    #btn-jump  { bottom: 22px; right: 20px; }
-    #btn-place { bottom: 84px; right: 20px; background: rgba(55, 145, 65, 0.82); }
-    #btn-break { bottom: 52px; right: 82px; background: rgba(165, 50, 50, 0.82); }
+    .action-btn:active { background: rgba(180, 180, 180, 0.95); }
+    #btn-jump  { bottom: 20px; right: 18px; }
+    #btn-place { bottom: 84px; right: 18px; background: rgba(55, 145, 65, 0.85); }
+    #btn-break { bottom: 52px; right: 82px; background: rgba(165, 50, 50, 0.85); }
+
     #hotbar {
       position: fixed;
       bottom: 10px;
@@ -285,10 +130,10 @@
       transform: translateX(-50%);
       display: flex;
       gap: 3px;
-      background: rgba(0, 0, 0, 0.68);
-      padding: 3px;
+      background: rgba(0, 0, 0, 0.72);
+      padding: 4px;
       border: 2px solid #333;
-      z-index: 15;
+      z-index: 30;
     }
     .slot {
       width: 34px;
@@ -308,19 +153,19 @@
       image-rendering: pixelated;
     }
     .slot.active {
-      border-color: #fff;
+      border-color: #ffff55;
       box-shadow: 0 0 0 2px #000;
       transform: scale(1.1);
       z-index: 2;
     }
     #btn-inv {
-      width: 34px;
+      width: 38px;
       height: 34px;
-      border: 2px solid #777;
+      border: 2px solid #888;
       background: #5a5a5a;
-      color: #fff;
+      color: #ffff55;
       font-weight: bold;
-      font-size: 13px;
+      font-size: 11px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -328,88 +173,145 @@
       text-shadow: 1px 1px 0 #000;
     }
     #btn-inv:active { background: #888; }
+    #inventory-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.78);
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+    }
+    #inventory-box {
+      background: #262626;
+      border: 3px solid #888;
+      box-shadow: 0 0 0 2px #000;
+      padding: 10px 14px;
+      max-width: 94vw;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    #inv-title {
+      color: #fff;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 6px;
+      text-shadow: 2px 2px 0 #000;
+    }
+    #inv-target-bar {
+      display: flex;
+      gap: 4px;
+      margin-bottom: 8px;
+      padding: 4px;
+      background: #141414;
+      border: 2px solid #555;
+    }
+    .target-slot {
+      width: 32px;
+      height: 32px;
+      border: 2px solid #555;
+      background-color: #2a2a2a;
+      background-size: 100% 100%;
+      image-rendering: pixelated;
+      color: #fff;
+      font-size: 9px;
+      font-weight: bold;
+      text-shadow: 1px 1px 0 #000;
+      padding: 1px 2px;
+      cursor: pointer;
+    }
+    .target-slot.selected {
+      border-color: #ffff55;
+      transform: scale(1.12);
+    }
+    #inv-grid {
+      display: grid;
+      grid-template-columns: repeat(9, 34px);
+      gap: 5px;
+      overflow-y: auto;
+      max-height: 52vh;
+      padding: 4px;
+    }
+    .inv-item {
+      width: 34px;
+      height: 34px;
+      border: 2px solid #555;
+      background-color: #1c1c1c;
+      background-size: 100% 100%;
+      image-rendering: pixelated;
+      cursor: pointer;
+    }
+    .inv-item:active, .inv-item:hover {
+      border-color: #ffff55;
+      transform: scale(1.12);
+    }
+    #inv-close {
+      margin-top: 8px;
+      width: 150px;
+      padding: 7px;
+      background: #727272;
+      border: 2px solid #000;
+      box-shadow: inset 2px 2px 0 #aaa, inset -2px -2px 0 #444;
+      color: #fff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
   </style>
 </head>
 <body>
-  <div id="rotate-warning">
-    <h2>Rotate Your Device</h2>
-    <p>Please play in landscape mode</p>
+  <canvas id="glcanvas"></canvas>
+  <div id="crosshair"></div>
+
+  <div id="hud-top">
+    0.0.11a | <span id="fps">60</span> fps | <span id="block-name">Stone</span>
   </div>
 
-  <div id="main-menu">
-    <div class="logo-wrap">
-      <div class="mc-logo">MINECRAFT</div>
-      <div class="mc-sub">Classic 0.0.11a (<span id="tex-status">Loading terrain.png...</span>)</div>
-      <div class="splash">Classic WebGL Edition!</div>
-    </div>
-    <button class="mc-btn" id="menu-play">Play</button>
-    <button class="mc-btn" id="menu-new">Generate New World</button>
-    <button class="mc-btn" id="menu-steve">Spawn Human</button>
-    <div class="menu-hint">
-      <b>PC:</b> WASD to move, Mouse to look, Left-Click break, Right-Click place, <b>B / E</b> Inventory, 1-9 / Wheel slot, R Respawn, ESC Menu.
-    </div>
+  <div id="top-btns">
+    <button class="mini-btn" id="btn-spawn">SPAWN</button>
+    <button class="mini-btn" id="btn-steve">+HUMAN</button>
+    <button class="mini-btn" id="btn-new">NEW</button>
+  </div>
+
+  <div id="joy-base"><div id="joy-knob"></div></div>
+
+  <div class="action-btn" id="btn-break">BREAK</div>
+  <div class="action-btn" id="btn-place">PLACE</div>
+  <div class="action-btn" id="btn-jump">JUMP</div>
+
+  <div id="hotbar">
+    <div class="slot active" data-slot="0">1</div>
+    <div class="slot" data-slot="1">2</div>
+    <div class="slot" data-slot="2">3</div>
+    <div class="slot" data-slot="3">4</div>
+    <div class="slot" data-slot="4">5</div>
+    <div class="slot" data-slot="5">6</div>
+    <div class="slot" data-slot="6">7</div>
+    <div class="slot" data-slot="7">8</div>
+    <div class="slot" data-slot="8">9</div>
+    <div id="btn-inv">INV</div>
   </div>
 
   <div id="inventory-modal">
     <div id="inventory-box">
-      <div id="inv-title">Select Block</div>
+      <div id="inv-title">1. Pick Target Slot (1-9) &rarr; 2. Pick Block</div>
+      <div id="inv-target-bar"></div>
       <div id="inv-grid"></div>
-      <button class="mc-btn" id="inv-close">Close (B)</button>
+      <button id="inv-close">DONE (B)</button>
     </div>
   </div>
 
-  <canvas id="glcanvas"></canvas>
-  <div id="crosshair"></div>
-  <div id="hud-top">
-    0.0.11a<br>
-    <span id="fps">60</span> fps, <span id="block-name">Stone</span>
-  </div>
-
-  <div id="top-btns">
-    <button class="mini-btn" id="btn-spawn">SPAWN (R)</button>
-    <button class="mini-btn" id="btn-pause">MENU</button>
-  </div>
-
-  <div id="joy-base" class="touch-only"><div id="joy-knob"></div></div>
-
-  <div class="action-btn touch-only" id="btn-break">BREAK</div>
-  <div class="action-btn touch-only" id="btn-place">PLACE</div>
-  <div class="action-btn touch-only" id="btn-jump">JUMP</div>
-
-  <div id="hotbar">
-    <div class="slot active">1</div>
-    <div class="slot">2</div>
-    <div class="slot">3</div>
-    <div class="slot">4</div>
-    <div class="slot">5</div>
-    <div class="slot">6</div>
-    <div class="slot">7</div>
-    <div class="slot">8</div>
-    <div class="slot">9</div>
-    <div id="btn-inv" title="Inventory (B)">...</div>
-  </div>
 <script>
 (function() {
   const canvas = document.getElementById('glcanvas');
   const gl = canvas.getContext('webgl', { antialias: false });
-  if (!gl) { alert('WebGL is not supported on this device'); return; }
+  if (!gl) { alert('WebGL is not supported'); return; }
 
-  if ('ontouchstart' in window || navigator.maxTouchPoints > 0) {
-    document.body.classList.add('is-touch');
-  }
-  window.addEventListener('touchstart', () => document.body.classList.add('is-touch'), { once: true });
-
-  function lockLandscape() {
-    try {
-      if (screen.orientation && screen.orientation.lock) {
-        screen.orientation.lock('landscape').catch(() => {});
-      }
-    } catch (e) {}
-  }
-
-  let isPaused = true;
   let isInvOpen = false;
-  const mainMenu = document.getElementById('main-menu');
   const invModal = document.getElementById('inventory-modal');
 
   const BLOCK_DEFS = {
@@ -465,7 +367,7 @@
   const WX = 48, WY = 24, WZ = 48;
   const world = new Uint8Array(WX * WY * WZ);
   const heightMap = new Int16Array(WX * WZ);
-  const SAVE_KEY = 'mc_classic_0011a_en_v1';
+  const SAVE_KEY = 'mc_classic_0011a_direct_v1';
 
   const idx = (x, y, z) => (y * WZ + z) * WX + x;
   const inBounds = (x, y, z) => x >= 0 && x < WX && y >= 0 && y < WY && z >= 0 && z < WZ;
@@ -575,6 +477,7 @@
     generateWorld();
     saveWorld();
   }
+
   const vsSrc = `
     attribute vec3 aPos;
     attribute vec2 aUV;
@@ -683,7 +586,6 @@
 
   function refreshAllIcons() {
     for (const k in tileCache) delete tileCache[k];
-    mainMenu.style.backgroundImage = `linear-gradient(rgba(0,0,0,0.48), rgba(0,0,0,0.48)), url(${getTileDataURL(2)})`;
 
     const iconC = document.createElement('canvas');
     iconC.width = 180; iconC.height = 180;
@@ -699,6 +601,23 @@
       slot.style.backgroundImage = `url(${getTileDataURL(def.side)})`;
     });
 
+    const targetBar = document.getElementById('inv-target-bar');
+    targetBar.innerHTML = '';
+    for (let i = 0; i < 9; i++) {
+      const tSlot = document.createElement('div');
+      tSlot.className = 'target-slot' + (i === activeSlot ? ' selected' : '');
+      tSlot.textContent = String(i + 1);
+      const def = BLOCK_DEFS[hotbarBlocks[i]];
+      tSlot.style.backgroundImage = `url(${getTileDataURL(def.side)})`;
+      tSlot.onpointerdown = (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        selectSlot(i);
+        refreshAllIcons();
+      };
+      targetBar.appendChild(tSlot);
+    }
+
     const invGrid = document.getElementById('inv-grid');
     invGrid.innerHTML = '';
     for (const [idStr, def] of Object.entries(BLOCK_DEFS)) {
@@ -707,15 +626,13 @@
       item.className = 'inv-item';
       item.title = def.name;
       item.style.backgroundImage = `url(${getTileDataURL(def.side)})`;
-      const pickBlock = (e) => {
+      item.onpointerdown = (e) => {
+        e.preventDefault();
         e.stopPropagation();
         hotbarBlocks[activeSlot] = bId;
         refreshAllIcons();
         updateHudBlockName();
-        closeInventory();
       };
-      item.addEventListener('click', pickBlock);
-      item.addEventListener('touchstart', pickBlock);
       invGrid.appendChild(item);
     }
     updateHudBlockName();
@@ -728,25 +645,17 @@
 
   refreshAllIcons();
 
-  let loadedTex = 0;
   const terrainImg = new Image();
   terrainImg.onload = () => {
     terrainTex = setupGLTexture(terrainImg);
     currentTerrainSource = terrainImg;
     refreshAllIcons();
-    loadedTex++;
-    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'terrain.png loaded';
-  };
-  terrainImg.onerror = () => {
-    document.getElementById('tex-status').textContent = 'Fallback textures (no terrain.png)';
   };
   terrainImg.src = 'terrain.png';
 
   const charImg = new Image();
   charImg.onload = () => {
     charTex = setupGLTexture(charImg);
-    loadedTex++;
-    document.getElementById('tex-status').textContent = loadedTex === 2 ? 'terrain.png + char.png OK!' : 'char.png loaded';
   };
   charImg.src = 'char.png';
 
@@ -844,7 +753,7 @@
   }
 
   function pushCharQuad(arr, v0, v1, v2, v3, uPx, vPx, wPx, hPx, light) {
-const u0 = uPx / 64, u1 = (uPx + wPx) / 64;
+    const u0 = uPx / 64, u1 = (uPx + wPx) / 64;
 const vTop = vPx / 32, vBot = (vPx + hPx) / 32;
 const vs = [v0, v1, v2, v3];
 for (let i = 0; i < 6; i++) {
@@ -874,7 +783,7 @@ pushCharQuad(arr, p000, p001, p011, p010, u + td + tw,   v + td, td, th, 0.72);
 function updateAndDrawSteves(dt) {
 const sData = [];
 for (const s of steves) {
-if (!isPaused && !isInvOpen) {
+if (!isInvOpen) {
 s.walkPhase += dt * 9;
 s.turnSpeed += (Math.random() - 0.5) * 8 * dt;
 s.turnSpeed = Math.max(-2.5, Math.min(2.5, s.turnSpeed));
@@ -915,7 +824,7 @@ gl.vertexAttribPointer(aLight, 1, gl.FLOAT, false, 24, 20);
 gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
 }
 }
-  const aPos = gl.getAttribLocation(prog, 'aPos');
+const aPos = gl.getAttribLocation(prog, 'aPos');
   const aUV = gl.getAttribLocation(prog, 'aUV');
   const aLight = gl.getAttribLocation(prog, 'aLight');
   const uProj = gl.getUniformLocation(prog, 'uProj');
@@ -980,7 +889,7 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
   }
 
   setInterval(() => {
-    if (isPaused || isInvOpen) return;
+    if (isInvOpen) return;
     let changed = false;
     for (let i = 0; i < 20; i++) {
       const rx = Math.floor(Math.random() * WX);
@@ -1002,227 +911,216 @@ gl.drawArrays(gl.TRIANGLES, 0, arr.length / 6);
     }
   }, 1500);
 
-  function lockPointerIfDesktop() {
-    if (!document.body.classList.contains('is-touch') && canvas.requestPointerLock) {
-      canvas.requestPointerLock();
-    }
-  }
-
-  function unlockPointerIfDesktop() {
+  function openInventory() {
+    isInvOpen = true;
+    refreshAllIcons();
+    invModal.style.display = 'flex';
     if (document.pointerLockElement && document.exitPointerLock) {
       document.exitPointerLock();
     }
   }
 
-  function openInventory() {
-    if (isPaused) return;
-    isInvOpen = true;
-    invModal.style.display = 'flex';
-    unlockPointerIfDesktop();
-  }
-
   function closeInventory() {
     isInvOpen = false;
     invModal.style.display = 'none';
-    if (!isPaused) lockPointerIfDesktop();
   }
 
-  function closeMenu() {
-    isPaused = false;
-    mainMenu.style.display = 'none';
-    lockLandscape();
-    lockPointerIfDesktop();
+  // Простая привязка всех кнопок (работает и на iOS, и на ПК)
+  function onBtn(id, fn) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      fn();
+    };
   }
 
-  function openMenu() {
-    closeInventory();
-    isPaused = true;
-    mainMenu.classList.add('paused');
-    document.getElementById('menu-play').textContent = 'Back to Game';
-    mainMenu.style.display = 'flex';
-    unlockPointerIfDesktop();
-  }
-
-  document.addEventListener('pointerlockchange', () => {
-    if (!document.pointerLockElement && !isPaused && !isInvOpen && !document.body.classList.contains('is-touch')) {
-      openMenu();
-    }
+  onBtn('btn-spawn', () => {
+    player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
   });
-
-  function bindBtn(el, fn) {
-    el.addEventListener('touchstart', e => { e.preventDefault(); e.stopPropagation(); fn(e); }, { passive: false });
-    el.addEventListener('click', e => { e.stopPropagation(); fn(e); });
-  }
-
-  bindBtn(document.getElementById('menu-play'), closeMenu);
-  bindBtn(document.getElementById('menu-new'), () => {
+  onBtn('btn-steve', () => {
+    spawnSteve(player.x, player.y + 0.5, player.z);
+  });
+  onBtn('btn-new', () => {
     generateWorld();
     rebuildMesh();
     saveWorld();
     player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-    closeMenu();
   });
-  bindBtn(document.getElementById('menu-steve'), () => {
-    spawnSteve(player.x, player.y + 0.5, player.z);
-    closeMenu();
-  });
-
-  bindBtn(document.getElementById('btn-pause'), openMenu);
-  bindBtn(document.getElementById('btn-inv'), openInventory);
-  bindBtn(document.getElementById('inv-close'), closeInventory);
-
-  bindBtn(document.getElementById('btn-jump'), () => {
+  onBtn('btn-jump', () => {
     if (player.onGround) { player.vy = 7.4; player.onGround = false; }
   });
-  bindBtn(document.getElementById('btn-break'), breakBlockAction);
-  bindBtn(document.getElementById('btn-place'), placeBlockAction);
-  bindBtn(document.getElementById('btn-spawn'), () => {
-    player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-  });
+  onBtn('btn-break', breakBlockAction);
+  onBtn('btn-place', placeBlockAction);
+  onBtn('btn-inv', () => isInvOpen ? closeInventory() : openInventory());
+  onBtn('inv-close', closeInventory);
 
   document.querySelectorAll('.slot').forEach((slot, i) => {
-    bindBtn(slot, () => selectSlot(i));
+    slot.onpointerdown = (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      selectSlot(i);
+    };
   });
 
+  // Управление мышью на ПК (Pointer Lock + перетаскивание мышью)
+  let isMouseDragging = false;
   window.addEventListener('mousemove', e => {
-    if (isPaused || isInvOpen) return;
-    if (document.pointerLockElement === canvas) {
-      player.yaw -= e.movementX * 0.0025;
-      player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0025));
+    if (isInvOpen) return;
+    if (document.pointerLockElement === canvas || isMouseDragging) {
+      player.yaw -= e.movementX * 0.0028;
+      player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - e.movementY * 0.0028));
     }
   });
 
   canvas.addEventListener('mousedown', e => {
-    if (isPaused || isInvOpen) return;
-    if (document.pointerLockElement !== canvas) {
-      lockPointerIfDesktop();
-      return;
+    if (isInvOpen) return;
+    if (document.pointerLockElement !== canvas && canvas.requestPointerLock) {
+      canvas.requestPointerLock();
     }
-    if (e.button === 0) breakBlockAction();
-    if (e.button === 2) placeBlockAction();
+    if (document.pointerLockElement === canvas) {
+      if (e.button === 0) breakBlockAction();
+      if (e.button === 2) placeBlockAction();
+    } else {
+      isMouseDragging = true;
+    }
   });
-
+  window.addEventListener('mouseup', () => { isMouseDragging = false; });
   window.addEventListener('contextmenu', e => e.preventDefault());
 
   window.addEventListener('wheel', e => {
-    if (isPaused || isInvOpen) return;
+    if (isInvOpen) return;
     let next = activeSlot + (e.deltaY > 0 ? 1 : -1);
     if (next > 8) next = 0;
     if (next < 0) next = 8;
     selectSlot(next);
   });
 
+  // Мультитач на iOS (джойстик слева, камера справа)
   let joyId = null, lookId = null;
   let joyStart = { x: 0, y: 0 }, joyVec = { x: 0, y: 0 };
   let lastLook = { x: 0, y: 0 };
   const joyKnob = document.getElementById('joy-knob');
 
   canvas.addEventListener('touchstart', e => {
-    if (isPaused || isInvOpen) return;
+    if (isInvOpen) return;
     for (const t of e.changedTouches) {
       if (t.clientX < window.innerWidth * 0.45 && joyId === null) {
         joyId = t.identifier;
-        joyStart = { x: 76, y: window.innerHeight - 74 };
+        joyStart = { x: 74, y: window.innerHeight - 74 };
         updateJoy(t.clientX, t.clientY);
       } else if (lookId === null) {
         lookId = t.identifier;
         lastLook = { x: t.clientX, y: t.clientY };
       }
     }
-  });
+  }, { passive: true });
 
   canvas.addEventListener('touchmove', e => {
-    if (isPaused || isInvOpen) return;
+    if (isInvOpen) return;
     for (const t of e.changedTouches) {
       if (t.identifier === joyId) updateJoy(t.clientX, t.clientY);
       else if (t.identifier === lookId) {
         player.yaw -= (t.clientX - lastLook.x) * 0.0065;
         player.pitch = Math.max(-1.45, Math.min(1.45, player.pitch - (t.clientY - lastLook.y) * 0.0065));
-        lastLook = { x: t.clientX,
-y: t.clientY };
-}
-}
-});
-function endTouch(e) {
-for (const t of e.changedTouches) {
-if (t.identifier === joyId) {
-joyId = null; joyVec = { x: 0, y: 0 };
-joyKnob.style.transform = 'translate(0px, 0px)';
-} else if (t.identifier === lookId) {
-lookId = null;
-}
-}
-}
-canvas.addEventListener('touchend', endTouch);
-canvas.addEventListener('touchcancel', endTouch);
-function updateJoy(tx, ty) {
-let dx = tx - joyStart.x, dy = ty - joyStart.y;
-const dist = Math.hypot(dx, dy);
-if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
-joyVec = { x: dx / 34, y: dy / 34 };
-joyKnob.style.transform = translate(${dx}px, ${dy}px);
-}
-const keys = {};
-window.addEventListener('keydown', e => {
-keys[e.code] = true;
-if (e.code === 'KeyB' || e.code === 'KeyE') {
-if (!isPaused) isInvOpen ? closeInventory() : openInventory();
-}
-if (e.code === 'KeyR' && !isPaused && !isInvOpen) {
-player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
-}
-if (e.code.startsWith('Digit')) {
-const n = parseInt(e.code.replace('Digit', ''), 10);
-if (n >= 1 && n <= 9) selectSlot(n - 1);
-}
-});
-window.addEventListener('keyup', e => keys[e.code] = false);
-function perspective(fov, aspect, near, far) {
-const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
-return new Float32Array([
-f / aspect, 0, 0, 0,
-0, f, 0, 0,
-0, 0, (far + near) * nf, -1,
-0, 0, (2 * far * near) * nf, 0
-]);
-}
-function viewMatrix(x, y, z, yaw, pitch) {
-const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
-const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
-const m = new Float32Array([
-cy, sy * sp, sy * cp, 0,
-0,  cp,     -sp,      0,
--sy, cy * sp, cy * cp, 0,
-0, 0, 0, 1
-]);
-m[12] = -(m[0] * x + m[4] * y + m[8] * z);
-m[13] = -(m[1] * x + m[5] * y + m[9] * z);
-m[14] = -(m[2] * x + m[6] * y + m[10] * z);
-return m;
-}
-gl.enable(gl.DEPTH_TEST);
-gl.enable(gl.CULL_FACE);
-gl.clearColor(0.60, 0.80, 1.0, 1.0);
-let lastTime = performance.now(), frames = 0, fpsTimer = 0;
-function loop(now) {
-const dt = Math.min(0.05, (now - lastTime) / 1000);
-lastTime = now;
-frames++; fpsTimer += dt;
-if (fpsTimer >= 0.5) {
-document.getElementById('fps').textContent = Math.round(frames / fpsTimer);
-frames = 0; fpsTimer = 0;
-}
-if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
-gl.viewport(0, 0, canvas.width, canvas.height);
-}
-if (!isPaused && !isInvOpen) {
-let moveX = joyVec.x + (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
-let moveZ = joyVec.y + (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
-if (keys['Space'] && player.onGround) { player.vy = 7.4; player.onGround = false; }
-const speed = 4.6;
-const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
+        lastLook = { x: t.clientX, y: t.clientY };
+      }
+    }
+  }, { passive: true });
+
+  function endTouch(e) {
+    for (const t of e.changedTouches) {
+      if (t.identifier === joyId) {
+        joyId = null; joyVec = { x: 0, y: 0 };
+        joyKnob.style.transform = 'translate(0px, 0px)';
+      } else if (t.identifier === lookId) {
+        lookId = null;
+      }
+    }
+  }
+  canvas.addEventListener('touchend', endTouch);
+  canvas.addEventListener('touchcancel', endTouch);
+
+  function updateJoy(tx, ty) {
+    let dx = tx - joyStart.x, dy = ty - joyStart.y;
+    const dist = Math.hypot(dx, dy);
+    if (dist > 34) { dx = (dx / dist) * 34; dy = (dy / dist) * 34; }
+    joyVec = { x: dx / 34, y: dy / 34 };
+    joyKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+  }
+
+  // Клавиатура ПК
+  const keys = {};
+  window.addEventListener('keydown', e => {
+    keys[e.code] = true;
+    if (e.code === 'KeyB' || e.code === 'KeyE') {
+      isInvOpen ? closeInventory() : openInventory();
+    }
+    if (e.code === 'KeyR' && !isInvOpen) {
+      player.x = spawnPos.x; player.y = spawnPos.y; player.z = spawnPos.z; player.vy = 0;
+    }
+    if (e.code.startsWith('Digit')) {
+      const n = parseInt(e.code.replace('Digit', ''), 10);
+      if (n >= 1 && n <= 9) {
+        selectSlot(n - 1);
+        if (isInvOpen) refreshAllIcons();
+      }
+    }
+  });
+  window.addEventListener('keyup', e => keys[e.code] = false);
+
+  function perspective(fov, aspect, near, far) {
+    const f = 1.0 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return new Float32Array([
+      f / aspect, 0, 0, 0,
+      0, f, 0, 0,
+      0, 0, (far + near) * nf, -1,
+      0, 0, (2 * far * near) * nf, 0
+    ]);
+  }
+  function viewMatrix(x, y, z, yaw, pitch) {
+    const cy = Math.cos(-yaw), sy = Math.sin(-yaw);
+    const cp = Math.cos(-pitch), sp = Math.sin(-pitch);
+    const m = new Float32Array([
+      cy, sy * sp, sy * cp, 0,
+      0,  cp,     -sp,      0,
+      -sy, cy * sp, cy * cp, 0,
+      0, 0, 0, 1
+    ]);
+    m[12] = -(m[0] * x + m[4] * y + m[8] * z);
+    m[13] = -(m[1] * x + m[5] * y + m[9] * z);
+    m[14] = -(m[2] * x + m[6] * y + m[10] * z);
+    return m;
+  }
+
+  gl.enable(gl.DEPTH_TEST);
+  gl.enable(gl.CULL_FACE);
+  gl.clearColor(0.60, 0.80, 1.0, 1.0);
+
+  let lastTime = performance.now(), frames = 0, fpsTimer = 0;
+  function loop(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    frames++; fpsTimer += dt;
+    if (fpsTimer >= 0.5) {
+      document.getElementById('fps').textContent = Math.round(frames / fpsTimer);
+      frames = 0; fpsTimer = 0;
+    }
+
+    if (canvas.width !== window.innerWidth || canvas.height !== window.innerHeight) {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      gl.viewport(0, 0, canvas.width, canvas.height);
+    }
+
+    if (!isInvOpen) {
+      let moveX = joyVec.x + (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+      let moveZ = joyVec.y + (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0) - (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0);
+      if (keys['Space'] && player.onGround) { player.vy = 7.4; player.onGround = false; }
+
+      const speed = 4.6;
+      const sin = Math.sin(player.yaw), cos = Math.cos(player.yaw);
 player.vx = (moveX * cos + moveZ * sin) * speed;
 player.vz = (-moveX * sin + moveZ * cos) * speed;
 player.vy -= 19.0 * dt;
@@ -1235,8 +1133,6 @@ player.onGround = false;
 if (player.vy < 0) player.onGround = true;
 player.vy = 0;
 }
-} else if (isPaused) {
-player.yaw += 0.15 * dt;
 }
 gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 gl.uniformMatrix4fv(uProj, false, perspective(1.15, canvas.width / canvas.height, 0.1, 80.0));
